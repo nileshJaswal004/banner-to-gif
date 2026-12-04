@@ -1,37 +1,62 @@
-# 🎬 HTML5 Banner to GIF Converter (Standalone Tool)
+# 🎬 HTML5 Banner to GIF Converter
 
-A portable, zero-config Node.js CLI tool to convert HTML5 GSAP ad banners into high-quality, noise-free, flicker-free animated GIFs.
-
----
-
-## 🚀 How to Use This Tool in Any Project Folder
-
-1. **Move / Copy Folder**: Copy the contents of this `GIF_Converter_Tool` folder (or copy `gif_converter.js`, `package.json`, and `MANUAL_GUIDE.md`) directly into your HTML5 Banners project directory (where your banner folders like `300x250`, `728x90`, etc. live).
-
-2. **First-Time Setup**: Open terminal/Command Prompt in that folder and run:
-   ```bash
-   npm install
-   ```
-
-3. **Convert Banners**:
-   - **Convert ALL banners at once**:
-     ```bash
-     node gif_converter.js all
-     ```
-   - **Convert a single banner folder**:
-     ```bash
-     node gif_converter.js 300x250
-     ```
-   - **Custom FPS & Palette (e.g. 8 FPS, 256 colors)**:
-     ```bash
-     node gif_converter.js 300x250 8 256 40
-     ```
+A local Node.js web app and CLI tool that converts HTML5 GSAP ad banners into crisp, noise-free, optimized animated GIFs.
 
 ---
 
-## 📁 Output Location
-Converted `.gif` files will automatically be created in:
-- `GIFs_Optimized/<banner_name>.gif`
-- `<banner_folder>/<banner_name>.gif`
+## ✨ Features
 
-For detailed CLI flags and guide, see `MANUAL_GUIDE.md`.
+- **Web UI with Drag & Drop / Browse Files**: Upload one or multiple banner `.zip` files (e.g. `300x250.zip`, `728x90.zip`, or a combined `.zip` containing multiple banner folders).
+- **Quick Presets & Custom Controls**:
+  - **IAB Ad** (`4 FPS`, `128 colors`, `80 lossy`) for `< 80 KB` display ad specs
+  - **Balanced**, **High Quality**, and **⚡ Ultra Smooth** (`30 FPS`)
+  - Custom FPS quick-pills (`4`, `12`, `24`, `30`, `45`, `50 Max`) with automatic protection against the browser `100ms` slow-motion clamp
+- **Auto Dimension & GSAP Duration Detection**: Reads banner dimensions and GSAP timeline length automatically.
+- **Batch Conversion & ZIP Download**: Preview generated GIFs, check file sizes, and download individually or all at once.
+
+---
+
+## 🚀 Quick Start (Web App)
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) (v18+ recommended)
+- Google Chrome or Microsoft Edge installed locally (used by `puppeteer-core` for headless frame capture)
+
+### 1. Install Dependencies
+```bash
+git clone https://github.com/nileshJaswal004/banner-to-gif.git
+cd banner-to-gif
+npm install
+```
+
+### 2. Start the Local Server
+```bash
+npm start
+```
+
+### 3. Convert Your Banners in the Browser
+1. Open **http://localhost:3000** in your browser.
+2. Drag & drop your banner `.zip` file(s) or click **Browse Files**.
+3. Pick a preset or adjust **Frame Rate**, **Color Palette**, and **Lossy Compression**.
+4. Click **Convert** and download your optimized `.gif` file(s).
+
+---
+
+## 💻 Optional: CLI Mode
+
+You can also run conversions directly from the command line without the web UI:
+
+```bash
+# Convert all banner folders in the current directory
+node gif_converter.js all
+
+# Convert a single banner folder
+node gif_converter.js 300x250
+
+# Custom FPS, colors, and lossy compression
+node gif_converter.js 300x250 30 128 50
+```
+
+Output GIFs are saved in `GIFs_Optimized/<banner_name>.gif` (and `<banner_folder>/<banner_name>.gif` in CLI mode).
+
+For all CLI options and advanced flags, see [MANUAL_GUIDE.md](MANUAL_GUIDE.md).
