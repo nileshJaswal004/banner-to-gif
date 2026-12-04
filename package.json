@@ -1,0 +1,18 @@
+{
+  "name": "gif-converter-tool",
+  "version": "2.0.0",
+  "description": "Standalone HTML5 Banner to Animated GIF Converter — ZIP upload web app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.10",
+    "express": "^4.18.2",
+    "ffmpeg-static": "^5.3.0",
+    "gifsicle": "^7.0.1",
+    "multer": "^1.4.5-lts.1",
+    "puppeteer-core": "^25.3.0"
+  }
+}

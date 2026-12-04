@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Runtime & temporary directories
+_uploads/
+_extracted/
+GIFs_Optimized/
+_temp_frames_*/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

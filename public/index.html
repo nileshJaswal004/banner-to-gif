@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banner → GIF Converter</title>
+  <meta name="description" content="Standalone HTML5 ad banner to animated GIF converter. Upload a ZIP, configure settings, download GIFs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────────────────── -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="12" fill="url(#hg)"/>
+            <path d="M10 28L18 12L26 22L30 16" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="30" cy="16" r="2.5" fill="white"/>
+            <defs>
+              <linearGradient id="hg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7C3AED"/><stop offset="1" stop-color="#2563EB"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Banner <span class="arrow">→</span> GIF</h1>
+          <p>Standalone HTML5 Ad Converter</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-pill" id="statusPill">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusLabel">Ready</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MAIN ───────────────────────────────────────────────────────────── -->
+  <main class="app-main">
+
+    <!-- ═══ LEFT PANEL ═══════════════════════════════════════════════════ -->
+    <aside class="panel-left">
+
+      <!-- Step 1: Upload Card -->
+      <section class="card upload-card" id="uploadCard">
+        <div class="card-header">
+          <div class="step-badge">1</div>
+          <h2>Upload Banner ZIP(s)</h2>
+          <button class="icon-btn reset-btn hidden" id="resetBtn" title="Reset — upload new ZIP">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+
+        <!-- Drop Zone (shown before upload) -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-content">
+            <div class="drop-icon" id="dropIcon">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#dg)" opacity=".15"/>
+                <path d="M32 42V22M22 32l10-10 10 10" stroke="url(#dg2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="16" y="46" width="32" height="4" rx="2" fill="url(#dg2)" opacity=".4"/>
+                <defs>
+                  <linearGradient id="dg" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+                  <linearGradient id="dg2" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <p class="drop-title">Drop your banner <span class="highlight">.zip</span> file(s) here</p>
+            <p class="drop-sub">or</p>
+            <label class="browse-btn" for="fileInput">Browse Files</label>
+            <input type="file" id="fileInput" accept=".zip" multiple hidden />
+            <p class="drop-hint">Select one or multiple ZIP files (e.g. 300x250.zip, 728x90.zip, or a combined ZIP)</p>
+          </div>
+        </div>
+
+        <!-- Upload Progress (shown during upload) -->
+        <div class="upload-progress hidden" id="uploadProgress">
+          <div class="up-icon">📦</div>
+          <p class="up-name" id="uploadFileName">uploading…</p>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <p class="up-pct" id="uploadPct">0%</p>
+        </div>
+
+        <!-- Upload Result (shown after successful upload) -->
+        <div class="upload-result hidden" id="uploadResult">
+          <div class="result-header">
+            <div class="result-icon">✅</div>
+            <div class="result-info">
+              <p class="result-filename" id="resultFilename"></p>
+              <p class="result-sub" id="resultSub"></p>
+            </div>
+          </div>
+          <div class="detected-banners" id="detectedBanners"></div>
+        </div>
+
+      </section>
+
+      <!-- Step 2: Settings Card -->
+      <section class="card settings-card" id="settingsCard">
+        <div class="card-header">
+          <div class="step-badge">2</div>
+          <h2>Conversion Settings</h2>
+        </div>
+
+        <div class="form-grid">
+          <!-- Target -->
+          <div class="form-group full">
+            <label for="targetSelect">Target</label>
+            <div class="select-wrap">
+              <select id="targetSelect" disabled>
+                <option value="all">🎯 Convert ALL detected banners</option>
+              </select>
+              <svg class="sel-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+
+          <!-- FPS -->
+          <div class="form-group">
+            <label for="fpsRange">Frame Rate <span class="badge" id="fpsVal">4 FPS</span></label>
+            <input type="range" id="fpsRange" min="1" max="50" step="1" value="4" class="slider" disabled />
+            <div class="marks" id="fpsMarks">
+              <span data-fps="1">1</span>
+              <span data-fps="4">4</span>
+              <span data-fps="12">12</span>
+              <span data-fps="24">24</span>
+              <span data-fps="30">30</span>
+              <span data-fps="45">45</span>
+              <span data-fps="50">50 (Max)</span>
+            </div>
+            <div class="fps-pills">
+              <button type="button" class="fps-pill active" data-fps="4" title="Recommended for IAB display ads (< 80KB)" disabled>4</button>
+              <button type="button" class="fps-pill" data-fps="12" title="Standard web motion" disabled>12</button>
+              <button type="button" class="fps-pill" data-fps="24" title="Cinema standard" disabled>24</button>
+              <button type="button" class="fps-pill" data-fps="30" title="Buttery smooth real-time playback" disabled>30</button>
+              <button type="button" class="fps-pill" data-fps="45" title="High fidelity motion" disabled>45</button>
+              <button type="button" class="fps-pill" data-fps="50" title="50 FPS is GIF's true maximum speed limit without browser slowdown" disabled>50 (Max)</button>
+            </div>
+            <p class="hint">Ad spec: &lt;5 FPS | Smooth real-time: 30–50 FPS (50 FPS is GIF max limit)</p>
+          </div>
+
+          <!-- Colors -->
+          <div class="form-group">
+            <label for="colorsRange">Color Palette <span class="badge" id="colorsVal">128</span></label>
+            <input type="range" id="colorsRange" min="32" max="256" step="32" value="128" class="slider" disabled />
+            <div class="marks"><span>32</span><span>128</span><span>256</span></div>
+            <p class="hint">Lower = smaller file</p>
+          </div>
+
+          <!-- Lossy -->
+          <div class="form-group">
+            <label for="lossyRange">Lossy Compression <span class="badge" id="lossyVal">80</span></label>
+            <input type="range" id="lossyRange" min="0" max="120" step="10" value="80" class="slider" disabled />
+            <div class="marks"><span>0</span><span>60</span><span>120</span></div>
+            <p class="hint">Higher = more compressed</p>
+          </div>
+
+          <!-- Duration -->
+          <div class="form-group">
+            <label for="durationInput">Max Duration (sec) <span class="badge" id="durVal">Auto</span></label>
+            <input type="number" id="durationInput" class="text-input" placeholder="Auto detect" min="1" max="60" step="0.5" disabled />
+            <p class="hint">Leave blank = auto-detect GSAP length</p>
+          </div>
+
+          <!-- Hold End Frame (Repeat Delay) -->
+          <div class="form-group">
+            <label for="delayInput">Hold End Frame (sec) <span class="badge" id="delayVal">Auto</span></label>
+            <input type="number" id="delayInput" class="text-input" placeholder="Auto detect" min="0" max="10" step="0.5" disabled />
+            <p class="hint">Pause on final CTA frame before looping</p>
+          </div>
+
+          <!-- Presets -->
+          <div class="form-group full">
+            <label>Quick Presets</label>
+            <div class="presets">
+              <button class="preset" data-fps="4" data-colors="64" data-lossy="100" disabled>
+                <span class="p-icon">🪶</span><span class="p-name">Ultra Small</span>
+                <span class="p-desc">64 colors · 4fps · &lt;80KB</span>
+              </button>
+              <button class="preset active" data-fps="4" data-colors="128" data-lossy="80" disabled>
+                <span class="p-icon">⚖️</span><span class="p-name">Balanced</span>
+                <span class="p-desc">128 colors · 4fps · standard</span>
+              </button>
+              <button class="preset" data-fps="12" data-colors="256" data-lossy="30" disabled>
+                <span class="p-icon">💎</span><span class="p-name">High Quality</span>
+                <span class="p-desc">256 colors · 12fps · crisp</span>
+              </button>
+              <button class="preset" data-fps="30" data-colors="128" data-lossy="50" disabled>
+                <span class="p-icon">⚡</span><span class="p-name">Ultra Smooth</span>
+                <span class="p-desc">128 colors · 30fps · fluid</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Convert Button -->
+        <div class="convert-area">
+          <div class="step-badge inline">3</div>
+          <button class="convert-btn" id="convertBtn" disabled>
+            <span class="btn-icon">▶</span>
+            <span class="btn-text">Start Conversion</span>
+            <div class="shimmer"></div>
+          </button>
+          <button class="cancel-btn hidden" id="cancelBtn">✕ Cancel</button>
+        </div>
+
+      </section>
+    </aside>
+
+    <!-- ═══ RIGHT PANEL ══════════════════════════════════════════════════ -->
+    <div class="panel-right">
+
+      <!-- Log Card -->
+      <section class="card log-card">
+        <div class="card-header">
+          <svg class="hicon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <h2>Live Conversion Log</h2>
+          <div class="log-meta">
+            <span class="log-count" id="logCount">0 lines</span>
+            <button class="icon-btn" id="clearLogBtn" title="Clear log">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="log-win" id="logWin">
+          <div class="log-empty">
+            <div class="log-empty-icon">⚡</div>
+            <p>Real-time logs appear here during conversion</p>
+            <p class="sub">Upload a banner ZIP to get started</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Card -->
+      <section class="card result-card" id="resultCard">
+        <div class="card-header">
+          <svg class="hicon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <h2>Output GIFs</h2>
+          <div style="margin-left:auto;">
+            <a class="dl-all-btn hidden" id="downloadAllBtn" download="GIFs.zip">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download All (.zip)</span>
+            </a>
+          </div>
+        </div>
+        <div class="result-grid" id="resultGrid">
+          <div class="result-empty">
+            <div class="re-icon">🎬</div>
+            <p>Generated GIFs will appear here</p>
+            <p class="sub">Run a conversion to see your animated GIFs</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ── LIGHTBOX ─────────────────────────────────────────────────────── -->
+  <div class="lightbox hidden" id="lightbox">
+    <div class="lb-backdrop" id="lbBackdrop"></div>
+    <div class="lb-panel">
+      <button class="lb-close" id="lbClose">✕</button>
+      <div class="lb-img-wrap">
+        <img id="lbImg" src="" alt="" />
+      </div>
+      <div class="lb-meta">
+        <h3 id="lbName"></h3>
+        <div class="lb-tags">
+          <span class="tag" id="lbSize"></span>
+          <span class="tag" id="lbDims"></span>
+        </div>
+        <a class="dl-btn" id="lbDownload" download>⬇ Download GIF</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
