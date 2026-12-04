@@ -8,7 +8,7 @@ A local Node.js web app and CLI tool that converts HTML5 GSAP ad banners into cr
 
 - **Web UI with Drag & Drop / Browse Files**: Upload one or multiple banner `.zip` files (e.g. `300x250.zip`, `728x90.zip`, or a combined `.zip` containing multiple banner folders).
 - **Quick Presets & Custom Controls**:
-  - **IAB Ad** (`4 FPS`, `128 colors`, `80 lossy`) for `< 80 KB` display ad specs
+  - **Ultra Small** (`4 FPS`, `64 colors`, `100 lossy`) for `< 80 KB` display ad specs
   - **Balanced**, **High Quality**, and **⚡ Ultra Smooth** (`30 FPS`)
   - Custom FPS quick-pills (`4`, `12`, `24`, `30`, `45`, `50 Max`) with automatic protection against the browser `100ms` slow-motion clamp
 - **Auto Dimension & GSAP Duration Detection**: Reads banner dimensions and GSAP timeline length automatically.
@@ -38,7 +38,9 @@ npm start
 1. Open **http://localhost:3000** in your browser.
 2. Drag & drop your banner `.zip` file(s) or click **Browse Files**.
 3. Pick a preset or adjust **Frame Rate**, **Color Palette**, and **Lossy Compression**.
-4. Click **Convert** and download your optimized `.gif` file(s).
+4. Click **Start Conversion** and download your optimized `.gif` file(s).
+
+For a full walkthrough of the Web UI, presets, and supported ZIP formats, see [DRAG_AND_DROP_GUIDE.md](DRAG_AND_DROP_GUIDE.md).
 
 ---
 
