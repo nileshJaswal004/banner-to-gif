@@ -267,11 +267,11 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
     const rawGifPath = outputGifPath.replace(/\.gif$/i, '_raw.gif');
 
     console.log(`Generating palette with FFmpeg (${maxColors} colors)...`);
-    execSync(`"${ffmpegPath}" -framerate ${fps} -i "${cleanFramesDir}/frame_%04d.png" -vf "palettegen=max_colors=${maxColors}:stats_mode=full" -frames:v 1 -update 1 -y "${palettePath}"`);
+    execSync(`"${ffmpegPath}" -hide_banner -loglevel error -framerate ${fps} -i "${cleanFramesDir}/frame_%04d.png" -vf "palettegen=max_colors=${maxColors}:stats_mode=full" -frames:v 1 -update 1 -y "${palettePath}"`);
 
     const ditherAlgo = (lossy >= 100) ? 'none' : 'sierra2_4a';
     console.log(`Encoding GIF with FFmpeg (${fps} FPS, Dither: ${ditherAlgo})...`);
-    execSync(`"${ffmpegPath}" -framerate ${fps} -i "${cleanFramesDir}/frame_%04d.png" -i "${palettePath}" -filter_complex "[0:v]fps=${fps}[v];[v][1:v] paletteuse=dither=${ditherAlgo}:diff_mode=rectangle" -r ${fps} -y "${rawGifPath}"`);
+    execSync(`"${ffmpegPath}" -hide_banner -loglevel error -framerate ${fps} -i "${cleanFramesDir}/frame_%04d.png" -i "${palettePath}" -filter_complex "[0:v]fps=${fps}[v];[v][1:v] paletteuse=dither=${ditherAlgo}:diff_mode=rectangle" -r ${fps} -y "${rawGifPath}"`);
 
     console.log(`Applying Gifsicle optimization (-O3 --lossy=${lossy} --colors ${maxColors})...`);
     // Resolve effective repeat delay:

@@ -404,7 +404,7 @@ convertBtn.addEventListener('click', async () => {
       if (msg.type === 'log') {
         appendLog(msg.text, classifyLine(msg.text));
       } else if (msg.type === 'error') {
-        appendLog(msg.text, 'err');
+        appendLog(msg.text, classifyLine(msg.text) || 'err');
       } else if (msg.type === 'done') {
         currentStream.close(); currentStream = null;
 
