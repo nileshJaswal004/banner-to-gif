@@ -12,6 +12,9 @@ const BASE_DIR = process.env.BANNER_BASE_DIR || __dirname;
 const gifsicleBin = typeof gifsicle === 'string' ? gifsicle : (gifsicle.default || gifsicle);
 
 function getChromePath() {
+  if (process.env.PUPPETEER_EXECUTABLE_PATH && fs.existsSync(process.env.PUPPETEER_EXECUTABLE_PATH)) {
+    return process.env.PUPPETEER_EXECUTABLE_PATH;
+  }
   const possiblePaths = [
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
@@ -127,6 +130,8 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
       '--force-device-scale-factor=1'
     ]
   });
