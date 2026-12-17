@@ -152,8 +152,20 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
     await page.goto(fileUrl, { waitUntil: 'networkidle0' });
     await new Promise(r => setTimeout(r, 500));
 
-    // Freeze GSAP ticker completely so real-time playback stops and seeking is 100% deterministic & flicker-free
+    // Freeze GSAP ticker and CSS/WAAPI animations so real-time playback stops and seeking is 100% deterministic
     const info = await page.evaluate(() => {
+      const cssAnims = document.getAnimations ? document.getAnimations({ subtree: true }) : [];
+      let cssDuration = 0;
+      for (const anim of cssAnims) {
+        try {
+          anim.pause();
+          const timing = anim.effect && anim.effect.getComputedTiming ? anim.effect.getComputedTiming() : null;
+          if (timing && Number.isFinite(timing.endTime)) {
+            cssDuration = Math.max(cssDuration, timing.endTime / 1000);
+          }
+        } catch (_) {}
+      }
+
       if (window.gsap) {
         window.gsap.ticker.sleep();
 
@@ -195,6 +207,10 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
         if (targetDuration > 60 || targetDuration <= 0) targetDuration = 15;
 
         return { duration: targetDuration, singleCycleDuration: singleCycleDuration, repeatDelay: repeatDelay };
+      }
+
+      if (cssDuration > 0 && cssDuration <= 60) {
+        return { duration: cssDuration, singleCycleDuration: cssDuration, repeatDelay: 0 };
       }
       return { duration: 15, singleCycleDuration: 15, repeatDelay: 0 };
     });
@@ -245,7 +261,12 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
     if (bannerEl) {
       const box = await bannerEl.boundingBox();
       if (box && box.width > 0 && box.height > 0) {
-        captureClip = { x: box.x, y: box.y, width: box.width, height: box.height };
+        captureClip = {
+          x: Math.round(box.x),
+          y: Math.round(box.y),
+          width: Math.round(box.width),
+          height: Math.round(box.height)
+        };
       }
     }
 
@@ -259,6 +280,15 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
             window.gsap.globalTimeline.seek(t, false);
           } else if (window.masterTl) {
             window.masterTl.seek(t, false);
+          }
+        }
+        if (document.getAnimations) {
+          const anims = document.getAnimations({ subtree: true });
+          for (const anim of anims) {
+            try {
+              anim.pause();
+              anim.currentTime = t * 1000;
+            } catch (_) {}
           }
         }
       }, time);
