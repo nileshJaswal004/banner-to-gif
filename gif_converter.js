@@ -102,6 +102,20 @@ function getAvailableBanners(baseDir) {
   return Array.from(found.values());
 }
 
+function launchBrowser() {
+  return puppeteer.launch({
+    executablePath: getChromePath(),
+    headless: 'new',
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+      '--force-device-scale-factor=1'
+    ]
+  });
+}
+
 async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
   let fps = options.fps || 4; // Default to 4 FPS as per spec requirement (< 5 FPS)
 
@@ -124,20 +138,12 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
 
   console.log(`\nStarting GIF conversion for ${path.basename(bannerDir)} (${width}x${height} @ ${fps} FPS, Max Colors: ${maxColors}, Lossy: ${lossy})...`);
 
-  const browser = await puppeteer.launch({
-    executablePath: getChromePath(),
-    headless: 'new',
-    args: [
-      '--no-sandbox',
-      '--disable-setuid-sandbox',
-      '--disable-dev-shm-usage',
-      '--disable-gpu',
-      '--force-device-scale-factor=1'
-    ]
-  });
+  const ownsBrowser = !options.browser;
+  const browser = options.browser || await launchBrowser();
+  let page = null;
 
   try {
-    const page = await browser.newPage();
+    page = await browser.newPage();
     await page.setViewport({ width: width, height: height, deviceScaleFactor: 1 });
 
     const htmlPath = path.resolve(bannerDir, 'index.html');
@@ -235,6 +241,14 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
     }
     fs.mkdirSync(framesDir, { recursive: true });
 
+    let captureClip = { x: 0, y: 0, width, height };
+    if (bannerEl) {
+      const box = await bannerEl.boundingBox();
+      if (box && box.width > 0 && box.height > 0) {
+        captureClip = { x: box.x, y: box.y, width: box.width, height: box.height };
+      }
+    }
+
     console.log(`Capturing ${totalFrames} frames...`);
     for (let i = 0; i < totalFrames; i++) {
       const time = i * step;
@@ -251,11 +265,13 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
 
       const frameFileName = `frame_${String(i).padStart(4, '0')}.png`;
       const frameFilePath = path.join(framesDir, frameFileName);
-      if (bannerEl) {
-        await bannerEl.screenshot({ path: frameFilePath, type: 'png', omitBackground: false });
-      } else {
-        await page.screenshot({ path: frameFilePath, type: 'png', clip: { x: 0, y: 0, width, height }, omitBackground: false });
-      }
+      await page.screenshot({
+        path: frameFilePath,
+        type: 'png',
+        clip: captureClip,
+        omitBackground: false,
+        optimizeForSpeed: true
+      });
 
       if (i % 20 === 0 || i === totalFrames - 1) {
         console.log(`[${path.basename(bannerDir)}] Captured Frame ${i}/${totalFrames} (${Math.round((i/totalFrames)*100)}%)`);
@@ -319,7 +335,12 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
     if (framesDir && fs.existsSync(framesDir)) {
       try { fs.rmSync(framesDir, { recursive: true, force: true }); } catch (_) {}
     }
-    await browser.close();
+    if (page) {
+      try { await page.close(); } catch (_) {}
+    }
+    if (ownsBrowser) {
+      await browser.close();
+    }
   }
 }
 
@@ -339,36 +360,44 @@ async function main() {
   const gifsFolder = path.resolve(BASE_DIR, 'GIFs_Optimized');
   if (!fs.existsSync(gifsFolder)) fs.mkdirSync(gifsFolder, { recursive: true });
 
-  for (const b of banners) {
-    if (target !== 'all' && b.dir !== target) continue;
-    const outName = `${b.dir}.gif`;
-    const gifFolderOutPath = path.resolve(gifsFolder, outName);
-    const localBannerDir = path.resolve(BASE_DIR, b.dir);
-    const localBannerOutPath = path.resolve(localBannerDir, outName);
+  const targets = banners.filter(b => target === 'all' || b.dir === target);
+  if (targets.length === 0) return;
 
-    try {
-      console.log(`\n==================================================`);
-      console.log(`Processing Banner: ${b.dir} (${b.width}x${b.height})`);
-      console.log(`==================================================`);
+  const sharedBrowser = await launchBrowser();
+  try {
+    for (const b of targets) {
+      const outName = `${b.dir}.gif`;
+      const gifFolderOutPath = path.resolve(gifsFolder, outName);
+      const localBannerDir = path.resolve(BASE_DIR, b.dir);
+      const localBannerOutPath = path.resolve(localBannerDir, outName);
 
-      await convertBannerToGif(path.resolve(BASE_DIR, b.dir), gifFolderOutPath, {
-        width: b.width,
-        height: b.height,
-        fps: fpsArg,
-        colors: colorsArg,
-        lossy: lossyArg,
-        singleCycle: singleCycleArg,
-        maxDuration: maxDurationArg,
-        repeatDelay: repeatDelayArg
-      });
+      try {
+        console.log(`\n==================================================`);
+        console.log(`Processing Banner: ${b.dir} (${b.width}x${b.height})`);
+        console.log(`==================================================`);
 
-      // Save copy into local banner folder if it exists (skip if same path)
-      if (fs.existsSync(localBannerDir) && gifFolderOutPath !== localBannerOutPath) {
-        fs.copyFileSync(gifFolderOutPath, localBannerOutPath);
+        await convertBannerToGif(path.resolve(BASE_DIR, b.dir), gifFolderOutPath, {
+          browser: sharedBrowser,
+          width: b.width,
+          height: b.height,
+          fps: fpsArg,
+          colors: colorsArg,
+          lossy: lossyArg,
+          singleCycle: singleCycleArg,
+          maxDuration: maxDurationArg,
+          repeatDelay: repeatDelayArg
+        });
+
+        // Save copy into local banner folder if it exists (skip if same path)
+        if (fs.existsSync(localBannerDir) && gifFolderOutPath !== localBannerOutPath) {
+          fs.copyFileSync(gifFolderOutPath, localBannerOutPath);
+        }
+      } catch (err) {
+        console.error(`Error converting ${b.dir}:`, err);
       }
-    } catch (err) {
-      console.error(`Error converting ${b.dir}:`, err);
     }
+  } finally {
+    await sharedBrowser.close();
   }
 }
 
