@@ -274,7 +274,7 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
     for (let i = 0; i < totalFrames; i++) {
       const time = i * step;
 
-      await page.evaluate((t) => {
+      await page.evaluate(async (t) => {
         if (window.gsap) {
           if (window.gsap.globalTimeline) {
             window.gsap.globalTimeline.seek(t, false);
@@ -291,6 +291,9 @@ async function convertBannerToGif(bannerDir, outputGifPath, options = {}) {
             } catch (_) {}
           }
         }
+        // Flush layout and wait for Chromium compositor commit (fixes jitter on slow/software-rendered containers)
+        void document.body.offsetHeight;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       }, time);
 
       const frameFileName = `frame_${String(i).padStart(4, '0')}.png`;
